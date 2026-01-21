@@ -1,0 +1,37 @@
+<!-- Admin Navbar -->
+<nav class="fixed top-0 left-0 w-full bg-deepTeal text-white z-50 border-b border-white/10">
+    <div class="mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <a href="{% url 'dashboard' %}" class="font-serif font-bold text-xl tracking-tight">
+                Neurotonin <span
+                    class="text-softSage text-xs font-sans font-normal uppercase tracking-wider ml-1">Admin</span>
+            </a>
+            <!-- Desktop Nav Links -->
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
+                <a href="{% url 'dashboard' %}"
+                    class="{% if request.resolver_match.url_name == 'dashboard' %}text-white font-bold{% else %}hover:text-white transition-colors{% endif %}">Overview</a>
+                <a href="{% url 'admin_patients' %}"
+                    class="{% if request.resolver_match.url_name == 'admin_patients' %}text-white font-bold{% else %}hover:text-white transition-colors{% endif %}">Patients</a>
+                <a href="{% url 'admin_calendar' %}"
+                    class="{% if request.resolver_match.url_name == 'admin_calendar' %}text-white font-bold{% else %}hover:text-white transition-colors{% endif %}">Calendar</a>
+                <a href="#" class="hover:text-white transition-colors">Payments</a>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden md:block">
+                    <p class="text-xs font-bold text-white leading-none">Dr. Sehgal</p>
+                    <p class="text-[10px] text-softSage leading-none mt-1">Superuser</p>
+                </div>
+                <div
+                    class="w-9 h-9 rounded-full bg-softSage/20 flex items-center justify-center border border-white/20 text-softSage">
+                    <span class="iconify" data-icon="lucide:stethoscope" data-width="18"></span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="ml-2 text-white/60 hover:text-red-400 p-1">
+                <span class="iconify" data-icon="lucide:log-out" data-width="18"></span>
+            </a>
+        </div>
+    </div>
+</nav>

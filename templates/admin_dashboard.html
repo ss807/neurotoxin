@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Neurotonin | Doctor's Dashboard{% endblock %}
+
+{% block content %}
+{% include 'partials/admin_nav.html' %}
+
+<div class="min-h-screen bg-gray-50 pt-24 pb-12 px-6">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Welcome Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <h1 class="font-serif text-3xl font-bold text-deepTeal">Good Morning, Doctor.</h1>
+                <p class="text-deepTeal/60 mt-1">Here is what's happening in your practice today.</p>
+            </div>
+            <div class="flex gap-3">
+                <button
+                    class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-all">
+                    <span class="iconify" data-icon="lucide:calendar-plus" data-width="16"></span>
+                    Block Time
+                </button>
+                <button onclick="window.location.href='{% url 'admin_create_patient' %}'"
+                    class="flex items-center gap-2 px-4 py-2 bg-deepTeal text-white rounded-lg text-sm font-medium hover:bg-[#004c5c] shadow-lg shadow-deepTeal/20 hover:shadow-xl transition-all">
+                    <span class="iconify" data-icon="lucide:plus" data-width="16"></span>
+                    New Patient
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Card 1: Patients -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-deepTeal/5 relative overflow-hidden group">
+                <div
+                    class="absolute top-0 right-0 w-24 h-24 bg-deepTeal/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+                </div>
+                <div class="flex items-center gap-4 mb-3 relative z-10">
+                    <div class="w-10 h-10 rounded-xl bg-deepTeal/10 flex items-center justify-center text-deepTeal">
+                        <span class="iconify" data-icon="lucide:users" data-width="20"></span>
+                    </div>
+                    <span class="text-sm font-bold text-deepTeal/60 uppercase tracking-wide">Total Patients</span>
+                </div>
+                <div class="relative z-10">
+                    <h3 class="text-3xl font-bold text-deepTeal">{{ total_patients }}</h3>
+                    <p class="text-xs text-green-600 font-medium mt-1 flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:trending-up" data-width="12"></span>
+                        Active Profiles
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 2: Appointments -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-deepTeal/5 relative overflow-hidden group">
+                <div
+                    class="absolute top-0 right-0 w-24 h-24 bg-softPurple/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+                </div>
+                <div class="flex items-center gap-4 mb-3 relative z-10">
+                    <div class="w-10 h-10 rounded-xl bg-softPurple/20 flex items-center justify-center text-softPurple">
+                        <span class="iconify" data-icon="lucide:calendar" data-width="20"></span>
+                    </div>
+                    <span class="text-sm font-bold text-deepTeal/60 uppercase tracking-wide">Today's Sessions</span>
+                </div>
+                <div class="relative z-10">
+                    <h3 class="text-3xl font-bold text-deepTeal">{{ today_appointments }}</h3>
+                    <p class="text-xs text-deepTeal/50 font-medium mt-1">Scheduled for today</p>
+                </div>
+            </div>
+
+            <!-- Card 3: Pending Actions (Mock) -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-deepTeal/5 relative overflow-hidden group">
+                <div
+                    class="absolute top-0 right-0 w-24 h-24 bg-mutedCoral/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+                </div>
+                <div class="flex items-center gap-4 mb-3 relative z-10">
+                    <div class="w-10 h-10 rounded-xl bg-mutedCoral/20 flex items-center justify-center text-mutedCoral">
+                        <span class="iconify" data-icon="lucide:bell" data-width="20"></span>
+                    </div>
+                    <span class="text-sm font-bold text-deepTeal/60 uppercase tracking-wide">Pending Actions</span>
+                </div>
+                <div class="relative z-10">
+                    <h3 class="text-3xl font-bold text-deepTeal">3</h3>
+                    <p class="text-xs text-mutedCoral font-medium mt-1">Reports to review</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content split -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Left: Upcoming Schedule -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-serif font-bold text-lg text-deepTeal">Upcoming Schedule</h3>
+                        <a href="#" class="text-xs font-medium text-deepTeal/70 hover:text-deepTeal">View Calendar
+                            &rarr;</a>
+                    </div>
+
+                    <div class="divide-y divide-gray-100">
+                        {% for booking in upcoming_appointments %}
+                        <div class="p-4 hover:bg-gray-50 transition-colors flex items-center gap-4">
+                            <!-- Date Box -->
+                            <div
+                                class="flex-shrink-0 w-14 h-14 bg-gray-50 rounded-xl border border-gray-200 flex flex-col items-center justify-center text-center">
+                                <span class="text-[10px] font-bold text-gray-400 uppercase">{{
+                                    booking.start_time|date:"M" }}</span>
+                                <span class="text-lg font-bold text-deepTeal leading-none">{{
+                                    booking.start_time|date:"d" }}</span>
+                            </div>
+
+                            <!-- Info -->
+                            <div class="flex-grow">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h4 class="font-bold text-gray-900 text-sm">
+                                        {{ booking.start_time|date:"H:i" }} - {{ booking.end_time|date:"H:i" }}
+                                    </h4>
+                                    {% if booking.session_type == 'SHORT_PRIORITY' %}
+                                    <span
+                                        class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-softPurple/10 text-softPurple">Priority</span>
+                                    {% else %}
+                                    <span
+                                        class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500">Regular</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-xs text-gray-500">
+                                    Patient ID: <span class="font-mono text-gray-700">#{{ booking.id }}</span>
+                                    Usually we would show Name here.
+                                </p>
+                            </div>
+
+                            <!-- Action -->
+                            <button class="text-gray-400 hover:text-deepTeal p-2">
+                                <span class="iconify" data-icon="lucide:more-vertical" data-width="18"></span>
+                            </button>
+                        </div>
+                        {% empty %}
+                        <div class="p-8 text-center text-gray-400 text-sm">
+                            No upcoming appointments found.
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Activity Feed (Mock) -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100">
+                        <h3 class="font-serif font-bold text-lg text-deepTeal">Recent Activity</h3>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- Activity Item -->
+                        <div class="flex gap-3">
+                            <div class="mt-1 w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-sm text-gray-700 font-medium">New booking confirmed</p>
+                                <p class="text-xs text-gray-400 mt-1">10 mins ago • Ghost Mode</p>
+                            </div>
+                        </div>
+                        <!-- Activity Item -->
+                        <div class="flex gap-3">
+                            <div class="mt-1 w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-sm text-gray-700 font-medium">Payment received: ₹4,500</p>
+                                <p class="text-xs text-gray-400 mt-1">2 hours ago</p>
+                            </div>
+                        </div>
+                        <!-- Activity Item -->
+                        <div class="flex gap-3">
+                            <div class="mt-1 w-2 h-2 rounded-full bg-gray-300 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-sm text-gray-700 font-medium">System backup completed</p>
+                                <p class="text-xs text-gray-400 mt-1">Yesterday</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

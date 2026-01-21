@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Neurotonin | Patient Management{% endblock %}
+
+{% block content %}
+{% include 'partials/admin_nav.html' %}
+
+<div class="min-h-screen bg-gray-50 pt-24 pb-12 px-6">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Header & Search -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <h1 class="font-serif text-3xl font-bold text-deepTeal">Patient Dictionary</h1>
+                <p class="text-deepTeal/60 mt-1">Manage profiles, track histories, and access records.</p>
+            </div>
+            <div class="w-full md:w-auto flex gap-3">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <span class="iconify text-gray-400" data-icon="lucide:search" data-width="18"></span>
+                    </span>
+                    <input type="text" placeholder="Search by name or phone..."
+                        class="pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl w-full md:w-64 text-sm focus:outline-none focus:ring-2 focus:ring-deepTeal/20 focus:border-deepTeal transition-all shadow-sm">
+                </div>
+                <button onclick="window.location.href='{% url 'admin_create_patient' %}'"
+                    class="flex items-center gap-2 px-4 py-2 bg-deepTeal text-white rounded-xl text-sm font-medium hover:bg-[#004c5c] shadow-lg shadow-deepTeal/20 hover:shadow-xl transition-all">
+                    <span class="iconify" data-icon="lucide:plus" data-width="16"></span>
+                    <span class="hidden md:inline">New Patient</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Patients Table Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr
+                            class="bg-gray-50/50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-bold">
+                            <th class="px-6 py-4">Patient</th>
+                            <th class="px-6 py-4">Contact</th>
+                            <th class="px-6 py-4">Member Since</th>
+                            <th class="px-6 py-4">Last Visit</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for patient in patients %}
+                        <tr class="hover:bg-gray-50 transition-colors group">
+                            <!-- Patient Name/Avatar -->
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-deepTeal/10 text-deepTeal flex items-center justify-center font-bold text-sm border border-white shadow-sm">
+                                        {{ patient.user.first_name|first|default:"P" }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-gray-900">
+                                            {% if patient.user.first_name %}
+                                            {{ patient.user.first_name }} {{ patient.user.last_name }}
+                                            {% else %}
+                                            <span class="italic text-gray-400">Unnamed Patient</span>
+                                            {% endif %}
+                                        </p>
+                                        <p class="text-xs text-gray-500 font-mono">ID: #{{ patient.user.id }}</p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Contact -->
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="iconify text-green-500" data-icon="lucide:check-circle-2"
+                                        data-width="14"></span>
+                                    <span class="text-sm text-gray-600 font-mono">{{ patient.phone_number }}</span>
+                                </div>
+                            </td>
+
+                            <!-- Member Since -->
+                            <td class="px-6 py-4">
+                                <span class="text-sm text-gray-600">{{ patient.user.date_joined|date:"M d, Y" }}</span>
+                            </td>
+
+                            <!-- Last Visit -->
+                            <td class="px-6 py-4">
+                                <!-- Mock Data for now as we don't have easy last_booking relation yet -->
+                                <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-md">No visits
+                                    history</span>
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="px-6 py-4 text-right">
+                                <button
+                                    class="text-gray-400 hover:text-deepTeal p-2 hover:bg-deepTeal/5 rounded-lg transition-all"
+                                    title="View Profile">
+                                    <span class="iconify" data-icon="lucide:arrow-right" data-width="18"></span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-gray-400 text-sm">
+                                No patients found in the database.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination (MockUI) -->
+            <div class="p-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
+                <span>Showing all {{ patients.count }} patients</span>
+                <div class="flex gap-2">
+                    <button
+                        class="px-3 py-1 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 disabled:opacity-50"
+                        disabled>Previous</button>
+                    <button
+                        class="px-3 py-1 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 disabled:opacity-50"
+                        disabled>Next</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

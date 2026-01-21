@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Neurotonin | Complete Your Profile{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12 md:px-8">
+
+    <!-- Card -->
+    <div
+        class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-deepTeal/5 overflow-hidden flex flex-col items-center p-8 md:p-10 relative">
+
+        <!-- Decoration -->
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-deepTeal to-[#005F73]"></div>
+
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h1 class="font-serif text-3xl font-bold text-deepTeal tracking-tight mb-2">Almost There.</h1>
+            <p class="text-deepTeal/60 text-sm">Please provide a few details to complete your profile.</p>
+        </div>
+
+        <form method="post" class="w-full space-y-5">
+            {% csrf_token %}
+
+            <!-- Full Name -->
+            <div>
+                <label for="full_name"
+                    class="block text-xs font-bold text-deepTeal/70 uppercase tracking-wider mb-2 pl-1">Full
+                    Name</label>
+                <input type="text" id="full_name" name="full_name" required placeholder="e.g. John Doe"
+                    class="block w-full px-4 py-3.5 bg-gray-50 border border-transparent rounded-xl text-deepTeal font-medium placeholder-deepTeal/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-deepTeal/10 focus:border-deepTeal/20 transition-all">
+            </div>
+
+            <!-- Email (Optional) -->
+            <div>
+                <label for="email"
+                    class="block text-xs font-bold text-deepTeal/70 uppercase tracking-wider mb-2 pl-1">Email Address
+                    <span class="normal-case font-normal text-gray-400 ml-1">(Optional)</span></label>
+                <input type="email" id="email" name="email" placeholder="john@example.com"
+                    class="block w-full px-4 py-3.5 bg-gray-50 border border-transparent rounded-xl text-deepTeal font-medium placeholder-deepTeal/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-deepTeal/10 focus:border-deepTeal/20 transition-all">
+            </div>
+
+            <!-- Submit -->
+            <button type="submit"
+                class="w-full mt-4 bg-[#005F73] hover:bg-[#004c5c] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-teal-900/10 hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                <span>Complete Registration</span>
+                <span class="iconify" data-icon="lucide:arrow-right" data-width="18"></span>
+            </button>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

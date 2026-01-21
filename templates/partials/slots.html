@@ -1,0 +1,52 @@
+<div class="flex justify-between items-end px-1">
+    <h3 class="text-xs font-medium text-deepTeal/40 uppercase tracking-widest">
+        Availability
+    </h3>
+    <span id="calendar-context"
+        class="text-[10px] font-medium {% if service == '49' %}text-mutedCoral{% else %}text-deepTeal/60{% endif %}">
+        {% if service == '49' %}Priority Window Open{% else %}Standard Discovery{% endif %}
+    </span>
+</div>
+<div class="flex gap-3 overflow-x-auto py-2 -mx-5 px-5 md:mx-0 md:px-1 scroll-smooth no-scrollbar" id="date-strip">
+    {% for date in dates %}
+    <button type="button" @click="selectedDate = '{{ date.val }}'" hx-get="{% url 'booking' %}"
+        hx-vals='{"service": "{{ service }}", "date": "{{ date.val }}"}' hx-target="#booking-slots" class="shrink-0 flex flex-col items-center justify-center w-14 h-16 rounded-2xl shadow-md ring-2 ring-offset-2 transition-transform active:scale-95
+        {% if date.is_selected %}
+            bg-deepTeal text-white ring-deepTeal
+        {% else %}
+            bg-white border border-deepTeal/10 text-deepTeal/70 ring-transparent hover:border-deepTeal/30
+        {% endif %}">
+        <span class="text-[10px] font-medium opacity-70">{{ date.day }}</span>
+        <span class="text-lg font-semibold tracking-tight">{{ date.day_num }}</span>
+    </button>
+    {% endfor %}
+</div>
+<div class="grid grid-cols-3 gap-3" id="time-grid">
+    {% for slot in slots %}
+    <button type="button" @click="selectTime('{{ slot.time }}', '{{ slot.availability_id }}', '{{ slot.value }}')"
+        :class="selectedTime === '{{ slot.time }}' ? 'border-mutedCoral bg-mutedCoral text-white shadow-md shadow-mutedCoral/20 scale-105' : 'border-deepTeal/10 bg-white text-deepTeal/70 hover:border-deepTeal/50 hover:text-deepTeal hover:bg-deepTeal/5'"
+        class="time-slot py-2.5 px-2 rounded-lg border text-xs font-medium transition-colors text-center font-semibold">
+        {{ slot.time }}
+    </button>
+    {% empty %}
+    <div class="col-span-3 text-center py-6 px-4">
+        {% if service == '0' and is_priority_window %}
+        <div class="bg-mutedCoral/10 border border-mutedCoral/20 rounded-xl p-4">
+            <div class="flex flex-col items-center gap-2">
+                <iconify-icon icon="lucide:hourglass" class="text-mutedCoral" width="20"></iconify-icon>
+                <p class="text-xs font-semibold text-deepTeal">High Demand Period</p>
+                <p class="text-[10px] text-deepTeal/60 leading-relaxed">
+                    Standard slots release 48hrs in advance.<br>
+                    <span class="font-bold text-mutedCoral cursor-pointer hover:underline"
+                        @click="updateService('49'); selectedTime = null" hx-get="{% url 'booking' %}"
+                        hx-target="#booking-slots" hx-trigger="click" hx-include="[name='service']">Switch to Priority
+                        Access</span> to book this slot now.
+                </p>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-sm text-gray-400">No slots available</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>

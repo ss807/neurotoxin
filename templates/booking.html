@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Neurotonin - Secure Booking{% endblock %}
+
+{% block content %}
+<!-- A. Sticky Header -->
+
+<div class="hidden md:block">
+    {% include 'partials/navbar.html' with hide_cta=True %}
+</div>
+
+<!-- Main Wrapper -->
+<div class="min-h-screen bg-offWhite md:bg-gray-50 flex flex-col supports-[min-height:100dvh]:min-h-[100dvh]">
+
+    <!-- App Shell with Alpine Data -->
+    <div x-data="{
+        mode: 'verified',
+        price: '49',
+        selectedTime: null,
+        selectedAvailabilityId: null,
+        selectedStartTime: null,
+        selectedDate: '{{ selected_date }}',
+        
+        get isVerified() { return this.mode === 'verified' },
+        get isGhost() { return this.mode === 'ghost' },
+        get isPriority() { return this.price === '49' },
+        
+        setMode(newMode) {
+            this.mode = newMode;
+        },
+        
+        updateService(val) {
+            this.price = val;
+        },
+        
+        selectTime(time, avId, isoTime) {
+            this.selectedTime = time;
+            this.selectedAvailabilityId = avId;
+            this.selectedStartTime = isoTime;
+            
+            // Manual Fallback to ensure inputs are populated
+            setTimeout(() => {
+                if(document.getElementById('hidden_av_id')) 
+                    document.getElementById('hidden_av_id').value = avId;
+                if(document.getElementById('hidden_start_time')) 
+                    document.getElementById('hidden_start_time').value = isoTime;
+            }, 50);
+        }
+    }" id="app-shell" class="flex-1 flex flex-col md:block relative">
+
+        <!-- Mobile Header (Hidden on Desktop) -->
+        <header
+            class="md:hidden shrink-0 z-30 bg-offWhite/90 backdrop-blur-md border-b border-deepTeal/5 fixed top-0 w-full transition-all">
+            <div class="px-5 h-16 flex items-center justify-between">
+                <a href="{% url 'index' %}" class="text-deepTeal/60 hover:text-deepTeal p-1 -ml-1">
+                    <iconify-icon icon="lucide:chevron-left" width="24" height="24" stroke-width="1.5"></iconify-icon>
+                </a>
+                <h1 class="text-sm font-semibold tracking-tight text-deepTeal">
+                    Schedule Appointment
+                </h1>
+                <div class="text-deepTeal/70">
+                    <iconify-icon icon="lucide:lock" width="18" height="18" stroke-width="1.5"></iconify-icon>
+                </div>
+            </div>
+        </header>
+
+        <!-- Responsive Container -->
+        <main class="flex-1 w-full max-w-7xl mx-auto p-4 pt-24 md:pt-24 md:pb-12 md:px-8">
+
+            <!-- Page Heading -->
+            <div class="mb-6 md:mb-12 md:mt-4">
+                <h1 class="font-serif text-3xl md:text-5xl lg:text-6xl font-bold text-deepTeal tracking-tight">Take One
+                    Step Ahead.</h1>
+                <p class="text-deepTeal/60 text-base md:text-xl mt-2 md:mt-3 font-medium">Begin your confidential
+                    journey with Dr. Sehgal.</p>
+            </div>
+
+            <!-- Error Display -->
+            {% if errors %}
+            <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                <p class="font-bold mb-1">Booking Failed:</p>
+                <ul class="list-disc pl-5">
+                    {% for field, error_list in errors.items %}
+                    <li>{{ field|title }}: {{ error_list.0 }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'booking' %}" id="booking-form">
+                {% csrf_token %}
+                <input type="hidden" name="mode" :value="mode">
+                <input type="hidden" name="selected_time" :value="selectedTime">
+                <input type="hidden" name="selected_date" :value="selectedDate">
+
+                <!-- Explicit IDs for manual binding (No Alpine interference) -->
+                <input type="hidden" name="availability_id" id="hidden_av_id">
+                <input type="hidden" name="start_time" id="hidden_start_time">
+
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+
+                    <!-- LEFT COLUMN: Context & User Inputs (Spans 5) -->
+                    <div class="lg:col-span-5 space-y-6">
+
+                        <!-- Doctor Profile Block -->
+                        <section
+                            class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-deepTeal/5 flex items-center gap-5">
+                            <div class="relative shrink-0">
+                                <div class="w-16 h-16 rounded-full bg-grayLight overflow-hidden ring-2 ring-offWhite">
+                                    <img src="{% static 'images/sehgal.png' %}" alt="Dr. Shivam Sehgal"
+                                        class="w-full h-full object-cover" />
+                                </div>
+                                <div
+                                    class="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-2 border-white rounded-full">
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h2 class="font-serif font-semibold text-deepTeal tracking-tight text-lg leading-tight">
+                                    Dr. Shivam Sehgal
+                                </h2>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-deepTeal/10 text-deepTeal tracking-wide uppercase">
+                                        USMLE Qualified
+                                    </span>
+                                    <span
+                                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-grayLight text-deepTeal/70 tracking-wide uppercase">
+                                        Safdarjung Ex-Resident
+                                    </span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Identity Toggle -->
+                        <section id="identity-block"
+                            class="bg-white p-5 md:p-6 rounded-2xl border border-deepTeal/5 shadow-sm">
+                            <div class="bg-grayLight p-1 rounded-xl flex mb-5 relative">
+                                <button type="button" @click="setMode('verified')"
+                                    :class="isVerified ? 'bg-white shadow-sm ring-1 ring-black/5 font-semibold text-deepTeal' : 'text-deepTeal/60 hover:text-deepTeal font-medium'"
+                                    class="flex-1 py-2.5 text-xs rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <iconify-icon icon="lucide:user-check" width="14"></iconify-icon>
+                                    Verified Patient
+                                </button>
+                                <button type="button" @click="setMode('ghost')"
+                                    :class="isGhost ? 'bg-white shadow-sm ring-1 ring-black/5 text-softPurple font-semibold' : 'text-deepTeal/60 hover:text-deepTeal font-medium'"
+                                    class="flex-1 py-2.5 text-xs rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    <iconify-icon icon="lucide:ghost" width="14"></iconify-icon>
+                                    Ghost Mode
+                                </button>
+                            </div>
+                            <div class="space-y-4">
+                                <div id="input-container" class="relative group">
+                                    <div
+                                        class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-deepTeal/40">
+                                        <iconify-icon :icon="isVerified ? 'lucide:smartphone' : 'lucide:venetian-mask'"
+                                            width="18"></iconify-icon>
+                                    </div>
+                                    <input type="text" name="contact_input" required
+                                        :placeholder="isVerified ? 'Mobile Number' : 'Display Name / Pseudonym'"
+                                        :class="isGhost ? 'focus:ring-softPurple/20 focus:border-softPurple' : 'focus:ring-deepTeal/20 focus:border-deepTeal'"
+                                        class="block w-full pl-11 pr-4 py-3.5 bg-white border border-deepTeal/10 rounded-xl text-sm placeholder-deepTeal/30 focus:outline-none focus:ring-4 transition-all text-deepTeal shadow-sm" />
+                                </div>
+                                <p x-text="isVerified ? 'Used for WhatsApp reminders. Your data is encrypted.' : 'Link will be generated at the end. Do not lose it.'"
+                                    :class="isGhost ? 'text-softPurple font-medium' : 'text-deepTeal/60'"
+                                    class="text-[11px] pl-1 transition-colors">
+                                </p>
+                            </div>
+                        </section>
+
+                        <!-- Service Selection (Fixed Shadow Clipping) -->
+                        <section
+                            class="space-y-4 md:bg-white md:p-6 md:rounded-2xl md:border md:border-deepTeal/5 md:shadow-sm">
+                            <h3 class="text-xs font-bold text-deepTeal/40 uppercase tracking-widest pl-1 mb-2">
+                                Select Service
+                            </h3>
+
+                            <!-- Option 1: Priority -->
+                            <label class="relative block cursor-pointer group">
+                                <input type="radio" name="service" value="49" class="peer sr-only"
+                                    @change="updateService('49'); selectedTime = null" checked=""
+                                    hx-get="{% url 'booking' %}" hx-target="#booking-slots" hx-trigger="change"
+                                    hx-include="[name='service']" />
+                                <!-- Outer Wrapper for Shadow/Border -->
+                                <div
+                                    class="rounded-xl bg-white border-2 border-deepTeal/5 peer-checked:border-mutedCoral shadow-sm peer-checked:shadow-md md:hover:bg-white transition-all relative z-0">
+                                    <!-- Inner Wrapper for Overflow Hidden (The Ribbon) -->
+                                    <div class="p-5 overflow-hidden rounded-xl relative">
+                                        <div class="flex justify-between items-start relative z-10">
+                                            <div class="flex gap-4">
+                                                <div class="mt-0.5 text-mutedCoral shrink-0">
+                                                    <iconify-icon icon="lucide:zap" width="20"></iconify-icon>
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-sm font-bold text-deepTeal">
+                                                        Priority Access
+                                                    </h4>
+                                                    <p
+                                                        class="text-xs text-deepTeal/70 mt-1.5 leading-relaxed font-medium">
+                                                        Urgent / High Anxiety. Guaranteed slot within 24hrs.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <span class="text-sm font-bold text-deepTeal shrink-0 ml-2">₹49</span>
+                                        </div>
+                                        <!-- Priority Badge -->
+                                        <div
+                                            class="absolute top-0 right-0 bg-mutedCoral text-white px-2 py-1 rounded-bl-lg flex items-center gap-1">
+                                            <iconify-icon icon="lucide:sparkles" width="10"></iconify-icon>
+                                            <span class="text-[9px] font-bold uppercase tracking-wider">Fast</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Option 2: Standard -->
+                            <label class="relative block cursor-pointer group">
+                                <input type="radio" name="service" value="0" class="peer sr-only"
+                                    @change="updateService('0'); selectedTime = null" hx-get="{% url 'booking' %}"
+                                    hx-target="#booking-slots" hx-trigger="change"
+                                    hx-include="[name='service'], [name='selected_date']" />
+                                <div
+                                    class="rounded-xl bg-white border-2 border-deepTeal/5 peer-checked:border-deepTeal shadow-sm peer-checked:shadow-md md:hover:bg-white transition-all relative z-0">
+                                    <div class="p-5 overflow-hidden rounded-xl relative">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex gap-4">
+                                                <div class="mt-0.5 text-deepTeal/40 shrink-0">
+                                                    <iconify-icon icon="lucide:calendar-clock"
+                                                        width="20"></iconify-icon>
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-sm font-semibold text-deepTeal">
+                                                        Standard Discovery
+                                                    </h4>
+                                                    <p class="text-xs text-deepTeal/60 mt-1.5 leading-relaxed">
+                                                        Exploratory Call.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <span class="text-sm font-medium text-deepTeal/60 shrink-0 ml-2">Free</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </section>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Calendar & Actions (Spans 7) -->
+                    <div class="lg:col-span-7 flex flex-col gap-6 md:h-full">
+
+                        <!-- Calendar Container -->
+                        <section
+                            class="flex-1 bg-white p-6 md:p-8 rounded-2xl md:rounded-3xl shadow-sm md:shadow-lg border border-deepTeal/5 flex flex-col">
+                            <div class="border-b border-deepTeal/5 pb-6 mb-6">
+                                <h2 class="font-serif text-2xl font-bold text-deepTeal">Select a Time</h2>
+                                <p class="text-deepTeal/60 text-sm mt-1">Available slots for Dr. Sehgal</p>
+                            </div>
+
+                            <!-- Slot Container (HTMX Target) -->
+                            <div id="booking-slots" class="space-y-6">
+                                {% include 'partials/slots.html' %}
+                            </div>
+
+                            <!-- Safe Space Badge -->
+                            <div
+                                class="hidden md:flex items-center gap-3 mt-8 p-4 bg-softSage/10 rounded-xl text-deepTeal/80 text-sm">
+                                <iconify-icon icon="lucide:shield-check" width="20" class="shrink-0"></iconify-icon>
+                                <span class="font-medium">Your session is protected by end-to-end encryption and strict
+                                    medical confidentiality.</span>
+                            </div>
+                        </section>
+
+                        <!-- Desktop CTA Block (Hidden Mobile) -->
+                        <div class="hidden md:block bg-white p-6 rounded-2xl shadow-lg border border-deepTeal/5">
+                            <div class="flex items-center justify-between gap-6">
+                                <div class="flex flex-col">
+                                    <span class="text-xs uppercase tracking-wider text-deepTeal/40 font-bold">
+                                        Total Payable
+                                    </span>
+                                    <span class="text-3xl font-serif font-bold text-deepTeal"
+                                        x-text="price === '0' ? 'Free' : '₹' + price">
+                                        ₹49
+                                    </span>
+                                </div>
+                                <button type="submit" :disabled="!selectedTime"
+                                    :class="selectedTime ? 'bg-mutedCoral text-white shadow-lg shadow-mutedCoral/30 hover:brightness-110 hover:-translate-y-0.5' : 'bg-gray-100 text-deepTeal/40 cursor-not-allowed'"
+                                    class="flex-1 h-16 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all transform px-8">
+                                    <span>Secure Appointment</span>
+                                    <iconify-icon icon="lucide:arrow-right" width="24"></iconify-icon>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+
+            <!-- Spacer for mobile footer -->
+            <div class="h-24 md:hidden"></div>
+        </main>
+
+        <!-- Mobile Sticky Footer (Hidden Desktop) -->
+        <footer
+            class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-deepTeal/5 p-4 pb-6 z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)]">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col">
+                    <span class="text-[10px] uppercase tracking-wider text-deepTeal/40 font-medium">
+                        To Pay
+                    </span>
+                    <span class="text-xl font-serif font-semibold text-deepTeal"
+                        x-text="price === '0' ? 'Free' : '₹' + price">
+                        ₹49
+                    </span>
+                </div>
+
+                <button type="submit" form="booking-form" :disabled="!selectedTime"
+                    :class="selectedTime ? 'bg-mutedCoral text-white shadow-lg shadow-mutedCoral/30 hover:brightness-110' : 'bg-grayLight text-deepTeal/40 cursor-not-allowed'"
+                    class="flex-1 h-12 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all transform active:scale-[0.98]">
+                    <span>Secure Slot</span>
+                    <iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    document.body.addEventListener('htmx:configRequest', (event) => {
+        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+    });
+
+    document.getElementById('booking-form').addEventListener('submit', function (e) {
+        const service = document.querySelector('input[name="service"]:checked').value;
+        const form = this;
+
+        if (service === '49') {
+            e.preventDefault();
+
+            // Create Order
+            fetch("{% url 'create_order' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": '{{ csrf_token }}',
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({})
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert("Error creating payment order: " + data.error);
+                        return;
+                    }
+
+                    var options = {
+                        "key": data.keyId,
+                        "amount": data.amount,
+                        "currency": data.currency,
+                        "name": "Neurotonin",
+                        "description": "Priority Appointment",
+                        "image": "{% static 'images/sehgal.png' %}",
+                        "order_id": data.id,
+                        "handler": function (response) {
+                            // Inject hidden fields
+                            let payId = document.createElement('input');
+                            payId.type = 'hidden';
+                            payId.name = 'razorpay_payment_id';
+                            payId.value = response.razorpay_payment_id;
+                            form.appendChild(payId);
+
+                            let ordId = document.createElement('input');
+                            ordId.type = 'hidden';
+                            ordId.name = 'razorpay_order_id';
+                            ordId.value = response.razorpay_order_id;
+                            form.appendChild(ordId);
+
+                            let sig = document.createElement('input');
+                            sig.type = 'hidden';
+                            sig.name = 'razorpay_signature';
+                            sig.value = response.razorpay_signature;
+                            form.appendChild(sig);
+
+                            form.submit();
+                        },
+                        "prefill": {
+                            "name": document.querySelector('input[name="contact_input"]').value,
+                            "contact": "" // Can populate if available
+                        },
+                        "theme": {
+                            "color": "#1F4D5B"
+                        }
+                    };
+                    var rzp1 = new Razorpay(options);
+                    rzp1.on('payment.failed', function (response) {
+                        alert("Payment Failed: " + response.error.description);
+                    });
+                    rzp1.open();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Something went wrong. Please try again.');
+                });
+
+        }
+        // Else let the form submit normally
+    });
+</script>
+{% endblock %}

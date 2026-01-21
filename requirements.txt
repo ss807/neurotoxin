@@ -1,0 +1,9 @@
+django==5.0
+django-htmx
+psycopg2-binary
+djangorestframework
+django-cors-headers
+razorpay
+django-allauth[socialaccount]
+cryptography
+gunicorn

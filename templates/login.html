@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load socialaccount %}
+
+{% block title %}Neurotonin | Secure Login{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12 md:px-8">
+
+    <!-- Login Card -->
+    <div
+        class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-deepTeal/5 overflow-hidden flex flex-col items-center p-8 md:p-10 relative">
+
+        <!-- Decoration -->
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-deepTeal to-[#005F73]"></div>
+
+        <!-- Logo -->
+        <div class="mb-8 text-center">
+            <h1 class="font-serif text-3xl font-bold text-deepTeal tracking-tight mb-2">Welcome Back.</h1>
+            <p class="text-deepTeal/60 text-sm">Secure access to your health dashboard.</p>
+        </div>
+
+        <!-- 1. Google Login (Primary) -->
+        <form action="{% provider_login_url 'google' %}" method="post" class="w-full">
+            {% csrf_token %}
+            <button type="submit"
+                class="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-3.5 px-4 rounded-xl transition-all group mb-8 shadow-sm hover:shadow-md">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google"
+                    class="w-5 h-5" />
+                <span>Continue with Google</span>
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="w-full flex items-center gap-4 mb-8">
+            <div class="h-px bg-gray-200 flex-1"></div>
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-widest">OR</span>
+            <div class="h-px bg-gray-200 flex-1"></div>
+        </div>
+
+        <!-- 2. Mobile OTP Flow (Alpine Store) -->
+        <div x-data="{ 
+            step: 'phone', 
+            phone: '', 
+            otp: '',
+            isLoading: false,
+            error: null,
+            deliveryMethod: 'whatsapp', // 'whatsapp' or 'sms'
+
+            validatePhone() {
+                const raw = this.phone.replace(/-/g, '');
+                const regex = /^[6-9]\d{9}$/;
+                return regex.test(raw);
+            },
+
+            formatPhone() {
+                // Strip non-digits
+                let val = this.phone.replace(/\D/g, '');
+                // Auto-add hyphen after 5 digits
+                if (val.length > 5) {
+                    val = val.slice(0, 5) + '-' + val.slice(5, 10);
+                }
+                this.phone = val;
+            },
+
+            async sendOtp() {
+                if (!this.validatePhone()) {
+                    this.error = 'Please enter a valid 10-digit mobile number.';
+                    return;
+                }
+
+                this.isLoading = true;
+                this.error = null;
+                
+                try {
+                    let formData = new FormData();
+                    // Send clean number to backend
+                    formData.append('phone_number', this.phone.replace(/-/g, ''));
+                    
+                    let res = await fetch('{% url 'send_otp' %}', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                    });
+                    
+                    let data = await res.json();
+                    if(data.success) {
+                        this.step = 'otp';
+                        this.deliveryMethod = 'whatsapp'; // Default to WA first
+                    } else {
+                        this.error = data.error || 'Failed to send OTP';
+                    }
+                } catch(e) {
+                    this.error = 'Network error. Try again.';
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+
+            async verifyOtp() {
+                this.isLoading = true;
+                this.error = null;
+                
+                try {
+                    let formData = new FormData();
+                    formData.append('otp', this.otp);
+                    
+                    let res = await fetch('{% url 'verify_otp' %}', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                    });
+                    
+                    let data = await res.json();
+                    if(data.success) {
+                        window.location.href = data.redirect_url;
+                    } else {
+                        this.error = data.error || 'Invalid OTP';
+                    }
+                } catch(e) {
+                    this.error = 'Network error. Try again.';
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+
+            switchMethod(method) {
+                this.isLoading = true;
+                // Simulate network delay for switching method
+                setTimeout(() => {
+                    this.deliveryMethod = method;
+                    this.isLoading = false;
+                    // Ideally call backend here to resend via new method
+                }, 800);
+            }
+        }" class="w-full">
+
+            <!-- Error Message -->
+            <div x-show="error" x-transition
+                class="mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-xs font-medium text-center" x-text="error"></div>
+
+            <!-- Step 1: Phone Input -->
+            <div x-show="step === 'phone'" x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 -translate-x-10" x-transition:enter-end="opacity-100 translate-x-0">
+
+                <label class="block text-xs font-bold text-deepTeal/70 uppercase tracking-wider mb-2 pl-1">Mobile
+                    Number</label>
+                <div class="relative group mb-5">
+                    <div
+                        class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-deepTeal/40 font-semibold text-sm">
+                        +91
+                    </div>
+                    <input type="tel" x-model="phone" @input="formatPhone()" placeholder="98765-43210" maxlength="11"
+                        class="block w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-transparent rounded-xl text-deepTeal font-medium placeholder-deepTeal/30 focus:bg-white focus:outline-none focus:ring-4 focus:ring-deepTeal/10 focus:border-deepTeal/20 transition-all"
+                        @keydown.enter="sendOtp()" />
+                </div>
+
+                <button @click="sendOtp()" :disabled="!phone || isLoading"
+                    class="w-full bg-[#005F73] hover:bg-[#004c5c] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-teal-900/10 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <span x-show="!isLoading">Send OTP</span>
+                    <span x-show="isLoading" class="iconify animate-spin" data-icon="lucide:loader-2"></span>
+                </button>
+            </div>
+
+            <!-- Step 2: OTP Input -->
+            <div x-show="step === 'otp'" x-cloak x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-x-10" x-transition:enter-end="opacity-100 translate-x-0">
+
+                <div class="text-center mb-6">
+                    <p class="text-sm text-deepTeal/60 flex items-center justify-center gap-1">
+                        Code sent to <span class="font-bold text-deepTeal" x-text="'+91 ' + phone"></span>
+
+                        <!-- WhatsApp Badge -->
+                        <span x-show="deliveryMethod === 'whatsapp'"
+                            class="inline-flex items-center gap-1 bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded-full font-medium"
+                            x-transition>
+                            <span class="iconify" data-icon="lucide:message-circle" data-width="10"></span> WhatsApp
+                        </span>
+
+                        <!-- SMS Badge -->
+                        <span x-show="deliveryMethod === 'sms'"
+                            class="inline-flex items-center gap-1 bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded-full font-medium"
+                            x-transition>
+                            <span class="iconify" data-icon="lucide:message-square" data-width="10"></span> SMS
+                        </span>
+                    </p>
+                    <button @click="step = 'phone'"
+                        class="text-xs text-[#005F73] hover:underline mt-1 font-medium">Change Number</button>
+
+                </div>
+
+                <div class="mb-5">
+                    <input type="text" x-model="otp" placeholder="Enter 6-digit code" maxlength="6"
+                        class="block w-full text-center py-3.5 bg-gray-50 border border-transparent rounded-xl text-deepTeal text-xl tracking-[0.5em] font-bold placeholder-deepTeal/20 focus:bg-white focus:outline-none focus:ring-4 focus:ring-deepTeal/10 focus:border-deepTeal/20 transition-all"
+                        @keydown.enter="verifyOtp()" />
+                </div>
+
+                <button @click="verifyOtp()" :disabled="!otp || isLoading"
+                    class="w-full bg-[#005F73] hover:bg-[#004c5c] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-teal-900/10 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mb-4">
+                    <span x-show="!isLoading">Verify & Proceed</span>
+                    <span x-show="isLoading" class="iconify animate-spin" data-icon="lucide:loader-2"></span>
+                </button>
+
+                <div class="text-center">
+                    <p class="text-xs text-gray-400">Didn't receive it?</p>
+
+                    <button x-show="deliveryMethod === 'whatsapp'" @click="switchMethod('sms')"
+                        class="text-xs font-semibold text-deepTeal hover:underline mt-1">
+                        Resend via SMS
+                    </button>
+
+                    <button x-show="deliveryMethod === 'sms'" @click="switchMethod('whatsapp')"
+                        class="text-xs font-semibold text-deepTeal hover:underline mt-1">
+                        Resend via WhatsApp
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div
+            class="mt-6 flex items-center justify-center gap-2 text-xs text-green-600 bg-green-50 px-3 py-1.5 rounded-full border border-green-100">
+            <span class="iconify" data-icon="lucide:shield-check" data-width="14"></span>
+            <span class="font-medium">HIPAA Compliant & Encrypted</span>
+        </div>
+
+        <p class="mt-8 text-[10px] text-center text-gray-400 max-w-xs leading-relaxed">
+            By continuing, you agree to our <a href="#" class="underline hover:text-deepTeal">Terms of Service</a> & <a
+                href="#" class="underline hover:text-deepTeal">Privacy Policy</a>.
+        </p>
+
+    </div>
+
+    <!-- Crisis Support Footer -->
+    <div class="fixed bottom-4 left-0 w-full text-center px-4">
+        <p class="text-[10px] text-gray-400">
+            <span class="font-bold text-red-400 uppercase tracking-widest mr-1">Emergency?</span>
+            If you are in crisis, please call 112 or visit the nearest ER immediately.
+        </p>
+    </div>
+</div>
+{% endblock %}

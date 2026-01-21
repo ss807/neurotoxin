@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed - Neurotonin{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-offWhite flex items-center justify-center p-6">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-deepTeal/10 overflow-hidden relative">
+        <div class="absolute top-0 left-0 w-full h-2 bg-deepTeal"></div>
+
+        <div class="p-8 text-center">
+            <div
+                class="w-16 h-16 bg-softSage/20 rounded-full flex items-center justify-center mx-auto mb-6 text-deepTeal">
+                <iconify-icon icon="lucide:check" width="32"></iconify-icon>
+            </div>
+
+            <h1 class="font-serif text-2xl font-bold text-deepTeal mb-2">
+                Booking Confirmed
+            </h1>
+
+            <p class="text-deepTeal/60 mb-8">
+                Your session has been securely scheduled.
+            </p>
+
+            <div class="bg-grayLight rounded-2xl p-6 text-left mb-8 space-y-4">
+                <div class="flex justify-between items-center border-b border-deepTeal/5 pb-3">
+                    <span class="text-xs uppercase tracking-wider text-deepTeal/40 font-bold">Time</span>
+                    <span class="font-medium text-deepTeal">{{ booking.start_time|date:"M d, Y, h:i A" }}</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-deepTeal/5 pb-3">
+                    <span class="text-xs uppercase tracking-wider text-deepTeal/40 font-bold">Mode</span>
+                    <span
+                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold 
+                        {% if booking.privacy_mode == 'GHOST' %}bg-softPurple/10 text-softPurple{% else %}bg-deepTeal/10 text-deepTeal{% endif %} tracking-wide uppercase">
+                        {{ booking.get_privacy_mode_display }}
+                    </span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-xs uppercase tracking-wider text-deepTeal/40 font-bold">ID</span>
+                    <span class="font-mono text-xs text-deepTeal/70 break-all">{{ booking.id }}</span>
+                </div>
+            </div>
+
+            <a href="{% url 'index' %}"
+                class="block w-full bg-deepTeal text-white font-bold py-4 rounded-xl hover:bg-deepTeal/90 transition-colors">
+                Return Home
+            </a>
+
+            <p class="text-[10px] text-deepTeal/40 mt-6 max-w-xs mx-auto">
+                {% if booking.privacy_mode == 'GHOST' %}
+                IMPORTANT: Save your Booking ID. It is the only way to access your session.
+                {% else %}
+                You will receive a confirmation shortly.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

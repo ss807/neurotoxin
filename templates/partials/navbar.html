@@ -1,0 +1,25 @@
+<nav class="fixed top-0 w-full z-40 glass border-b border-deepTeal/5 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <!-- Left: Logo -->
+        <div class="flex flex-col md:flex-row md:items-baseline gap-0 md:gap-3">
+            <a href="{% url 'index' %}" class="font-serif font-bold text-2xl tracking-tight text-deepTeal leading-none">
+                Neurotonin
+            </a>
+        </div>
+
+        <!-- Right: Access Link -->
+        <div class="flex items-center gap-4 md:gap-6">
+
+            {% if not hide_cta %}
+            <a href="{% url 'login' %}"
+                class="text-sm font-medium text-deepTeal hover:text-deepTeal/80 transition-colors mr-2">
+                Login
+            </a>
+            <a href="{% url 'booking' %}"
+                class="bg-deepTeal text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg shadow-deepTeal/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                Book Consultation
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

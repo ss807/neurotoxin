@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neurotonin | Clinical Sanctuary</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Merriweather:wght@300;400;700&amp;display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        offWhite: '#FDFDFC',
+                        deepTeal: '#005F73',
+                        mutedCoral: '#EE9B00',
+                        softSage: '#94D2BD',
+                        softPurple: '#9D4EDD',
+                        grayLight: '#F3F4F6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar hide for clean aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #94D2BD;
+            border-radius: 3px;
+        }
+
+        /* Animation for the live dot */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.33);
+            }
+
+            80%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(0.8);
+            }
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            background-color: #22c55e;
+            opacity: 0.4;
+        }
+
+        .pulse-dot {
+            position: relative;
+            background-color: #22c55e;
+            border-radius: 50%;
+            animation: pulse-dot 1.25s cubic-bezier(0.455, 0.03, 0.515, 0.955) -0.4s infinite;
+        }
+
+        /* Glassmorphism utilities not in standard tailwind */
+        .glass {
+            background: rgba(253, 253, 252, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body class="bg-offWhite text-deepTeal font-sans antialiased selection:bg-softSage selection:text-deepTeal relative">
+    <!-- A. The "Ghost" Navbar -->
+    <nav class="fixed top-0 w-full z-40 glass border-b border-deepTeal/5 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Left: Logo -->
+            <div class="flex flex-col md:flex-row md:items-baseline gap-0 md:gap-3">
+                <a href="#" class="font-serif font-bold text-2xl tracking-tight text-deepTeal leading-none">
+                    Neurotonin
+                </a>
+            </div>
+
+            <!-- Right: Access Link -->
+            <div class="flex items-center gap-4 md:gap-6">
+                <a href="#"
+                    class="hidden md:block text-sm font-medium text-deepTeal hover:text-softPurple transition-colors">
+                    How Ghost Mode Works
+                </a>
+                <a href="#"
+                    class="bg-deepTeal text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg shadow-deepTeal/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    Book Consultation
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- B. The Hero Section -->
+    <section class="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <!-- Left Column: Typography & Action -->
+                <div class="order-1 lg:order-1 flex flex-col items-start z-10">
+                    <h1
+                        class="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold text-deepTeal tracking-tight leading-[1.1] mb-6">
+                        Expert Mental Healthcare.
+                        <br class="hidden md:block" />
+                        With or Without Your Name.
+                    </h1>
+
+                    <p class="text-lg md:text-xl text-deepTeal/70 leading-relaxed max-w-lg mb-10 font-light">
+                        Consult
+                        <strong class="font-semibold text-deepTeal">
+                            Dr. Shivam Sehgal
+                        </strong>
+                        (USMLE Qualified). Create a full profile for long-term care, or
+                        use
+                        <strong class="text-softPurple">Ghost Mode</strong>
+                        for total anonymity.
+                    </p>
+
+                    <div id="hero-cta-container">
+                        <div class="flex flex-col items-start gap-5">
+                            <button
+                                class="group relative inline-flex items-center gap-3 bg-mutedCoral text-white px-8 py-4 rounded-full shadow-lg shadow-mutedCoral/20 hover:shadow-xl hover:shadow-mutedCoral/30 hover:-translate-y-0.5 transition-all duration-300 w-full md:w-auto justify-center">
+                                <div class="flex flex-col items-start text-left leading-none">
+                                    <span class="text-lg font-bold tracking-wide">
+                                        Check My Symptoms
+                                    </span>
+                                    <span class="text-[10px] opacity-90 font-medium tracking-wider uppercase mt-1">
+                                        2-minute clinical check
+                                    </span>
+                                </div>
+                                <span class="iconify group-hover:translate-x-1 transition-transform"
+                                    data-icon="lucide:arrow-right" data-width="24" data-height="24"></span>
+                            </button>
+                            <a href="#"
+                                class="group flex items-center gap-1.5 text-sm font-medium text-deepTeal/70 hover:text-deepTeal transition-colors ml-1">
+                                <span
+                                    class="underline underline-offset-4 decoration-deepTeal/30 group-hover:decoration-deepTeal">
+                                    I already know I need help.
+                                    <strong>Skip to Calendar</strong>
+                                </span>
+                                <span class="iconify group-hover:translate-x-0.5 transition-transform"
+                                    data-icon="lucide:chevron-right" data-width="14" data-height="14"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Visual Authority -->
+                <div class="order-2 lg:order-2 relative w-full flex justify-center lg:justify-end">
+                    <!-- Decor element -->
+                    <div
+                        class="absolute -top-10 -right-10 w-64 h-64 bg-softSage/20 rounded-full blur-3xl mix-blend-multiply">
+                    </div>
+                    <div
+                        class="absolute -bottom-10 -left-10 w-72 h-72 bg-mutedCoral/10 rounded-full blur-3xl mix-blend-multiply">
+                    </div>
+
+                    <!-- Video/Image Frame -->
+                    <div
+                        class="relative w-full max-w-md aspect-[4/5] bg-gray-200 rounded-3xl overflow-hidden shadow-2xl shadow-deepTeal/10 border border-white/50">
+                        <!-- Placeholder for Doctor Video/Image -->
+                        <div
+                            class="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-300 flex items-center justify-center">
+                            <div class="text-center opacity-40">
+                                <span class="iconify mx-auto mb-2" data-icon="lucide:play-circle" data-width="48"
+                                    data-height="48" style="stroke-width: 1;"></span>
+                                <p class="font-serif font-medium">
+                                    Introduction from
+                                    <br />
+                                    Dr. Sehgal
+                                </p>
+                            </div>
+                            <!-- Simulated video cover image -->
+                            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&amp;fit=crop&amp;q=80&amp;w=800&amp;h=1000"
+                                alt="Dr. Shivam Sehgal"
+                                class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-50 grayscale hover:grayscale-0 transition-all duration-700" />
+                        </div>
+
+                        <!-- Overlay Badge: Ghost Mode -->
+                        <div
+                            class="absolute bottom-6 left-6 right-6 md:right-auto glass-card p-2 rounded-2xl flex items-center justify-between md:justify-start gap-1 animate-fade-in-up">
+                            <div class="flex items-center gap-2 px-3 py-2 rounded-xl text-deepTeal/40">
+                                <span class="iconify" data-icon="lucide:user-check" data-width="16"
+                                    data-height="16"></span>
+                                <span class="text-xs font-semibold uppercase tracking-wider">
+                                    Standard
+                                </span>
+                            </div>
+                            <div
+                                class="flex items-center gap-2 px-4 py-2 bg-softPurple text-white rounded-xl shadow-lg shadow-softPurple/30">
+                                <span class="iconify" data-icon="lucide:ghost" data-width="16" data-height="16"></span>
+                                <span class="text-xs font-bold uppercase tracking-wider">
+                                    Ghost Mode
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- C. The "Authority Bar" (Trust Strip) -->
+    <section class="bg-grayLight py-8 border-t border-deepTeal/5 border-b border-deepTeal/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div
+                class="flex flex-col md:grid md:grid-cols-3 gap-6 md:gap-8 overflow-x-auto snap-x snap-mandatory pb-4 md:pb-0 -mx-6 px-6 md:mx-0 md:px-0">
+                <!-- Card 1 -->
+                <div
+                    class="snap-center min-w-[85vw] md:min-w-0 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-deepTeal/5 flex flex-col items-start h-full">
+                    <div class="p-3 bg-red-50 text-red-600 rounded-xl mb-5">
+                        <span class="iconify" data-icon="lucide:heart-pulse" data-width="24" data-height="24"></span>
+                    </div>
+                    <h3 class="font-serif font-semibold text-lg text-deepTeal mb-2">
+                        The Whole-Body Approach
+                    </h3>
+                    <p class="text-sm text-deepTeal/70 leading-relaxed">
+                        Mental health is physical. Leveraging Dr. Sehgal's background in
+                        <strong>Cardiology &amp; Critical Care</strong>
+                        , we check vitals like BP to rule out physical causes.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div
+                    class="snap-center min-w-[85vw] md:min-w-0 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-deepTeal/5 flex flex-col items-start h-full">
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl mb-5">
+                        <span class="iconify" data-icon="lucide:shield-check" data-width="24" data-height="24"></span>
+                    </div>
+                    <h3 class="font-serif font-semibold text-lg text-deepTeal mb-2">
+                        Clinical Safety First
+                    </h3>
+                    <p class="text-sm text-deepTeal/70 leading-relaxed">
+                        You are in safe hands. Certified in
+                        <strong>ACLS (Advanced Cardiac Life Support)</strong>
+                        , providing a medically secure environment even for high-anxiety
+                        cases.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div
+                    class="snap-center min-w-[85vw] md:min-w-0 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-deepTeal/5 flex flex-col items-start h-full">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl mb-5">
+                        <span class="iconify" data-icon="lucide:brain-circuit" data-width="24" data-height="24"></span>
+                    </div>
+                    <h3 class="font-serif font-semibold text-lg text-deepTeal mb-2">
+                        Research-Backed Science
+                    </h3>
+                    <p class="text-sm text-deepTeal/70 leading-relaxed">
+                        Treatments aligned with latest research. Dr. Sehgal is a published
+                        author in
+                        <strong>NeuroQuantology</strong>
+                        , focusing on the biology of consciousness.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="vitals-widget" class="py-12 bg-white border-b border-deepTeal/5">
+        <div class="max-w-xl mx-auto px-6 text-center">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-softSage/10 text-deepTeal text-xs font-semibold uppercase tracking-wider mb-4">
+                <span class="iconify" data-icon="lucide:activity" data-width="14"></span>
+                Interactive Check
+            </div>
+            <h3 class="font-serif text-2xl text-deepTeal font-semibold mb-6">
+                Is it Anxiety or Adrenaline?
+            </h3>
+            <div class="bg-grayLight p-6 rounded-2xl border border-deepTeal/10 shadow-inner">
+                <label class="block text-sm font-medium text-deepTeal/70 mb-3" for="bpm-input">
+                    Enter your current Resting Heart Rate (BPM)
+                </label>
+                <div class="flex gap-3">
+                    <input type="number" id="bpm-input" placeholder="e.g. 85"
+                        class="flex-1 px-4 py-3 rounded-xl border border-deepTeal/20 focus:outline-none focus:border-deepTeal bg-white text-deepTeal placeholder:text-deepTeal/30" />
+                    <button id="check-bpm-btn"
+                        class="bg-deepTeal text-white px-6 py-3 rounded-xl font-medium hover:bg-deepTeal/90 transition-colors shadow-lg shadow-deepTeal/20">
+                        Check
+                    </button>
+                </div>
+                <div id="bpm-result" class="hidden mt-4 text-left p-4 rounded-xl text-sm leading-relaxed border"></div>
+            </div>
+        </div>
+    </section>
+    <section class="py-20 bg-offWhite border-b border-deepTeal/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="font-serif text-3xl md:text-4xl font-semibold text-deepTeal tracking-tight mb-4">
+                    Is Neurotonin Right for You?
+                </h2>
+                <p class="text-deepTeal/60 max-w-2xl mx-auto">
+                    We prioritize clinical safety and precise matching. Please review
+                    our scope of practice.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white p-8 rounded-3xl border border-softSage/50 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-softSage"></div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div
+                            class="w-10 h-10 rounded-full bg-softSage/20 flex items-center justify-center text-deepTeal">
+                            <span class="iconify" data-icon="lucide:check" data-width="20"></span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-deepTeal">
+                            We Are Best For
+                        </h3>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 text-deepTeal/80">
+                            <span class="iconify text-softSage mt-1 flex-shrink-0" data-icon="lucide:check-circle-2"
+                                data-width="18"></span>
+                            <span>
+                                <strong>High-Functioning Anxiety</strong>
+                                in professionals &amp; students.
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3 text-deepTeal/80">
+                            <span class="iconify text-softSage mt-1 flex-shrink-0" data-icon="lucide:check-circle-2"
+                                data-width="18"></span>
+                            <span>
+                                <strong>Panic Attacks &amp; Palpitations</strong>
+                                (ruled out cardiac causes).
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3 text-deepTeal/80">
+                            <span class="iconify text-softSage mt-1 flex-shrink-0" data-icon="lucide:check-circle-2"
+                                data-width="18"></span>
+                            <span>
+                                <strong>Sleep Disorders</strong>
+                                &amp; Insomnia requiring regulation.
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3 text-deepTeal/80">
+                            <span class="iconify text-softSage mt-1 flex-shrink-0" data-icon="lucide:check-circle-2"
+                                data-width="18"></span>
+                            <span>
+                                <strong>Privacy-Conscious</strong>
+                                individuals (Ghost Mode).
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-3xl border border-gray-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gray-300"></div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                            <span class="iconify" data-icon="lucide:x" data-width="20"></span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-gray-700">
+                            We Are NOT Suitable For
+                        </h3>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 text-gray-600">
+                            <span class="iconify text-gray-400 mt-1 flex-shrink-0" data-icon="lucide:alert-circle"
+                                data-width="18"></span>
+                            <span>
+                                <strong>Active Suicidal Intent</strong>
+                                (Please call 112 immediately).
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3 text-gray-600">
+                            <span class="iconify text-gray-400 mt-1 flex-shrink-0" data-icon="lucide:alert-circle"
+                                data-width="18"></span>
+                            <span>
+                                Severe
+                                <strong>Psychosis or Schizophrenia</strong>
+                                requiring hospitalization.
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3 text-gray-600">
+                            <span class="iconify text-gray-400 mt-1 flex-shrink-0" data-icon="lucide:alert-circle"
+                                data-width="18"></span>
+                            <span>Emergency detoxification or rehab services.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- D. "How It Works" (Process Visual) -->
+    <section class="py-20 md:py-24 bg-offWhite">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-3xl md:text-4xl font-semibold text-deepTeal tracking-tight mb-4">
+                    Your Health, Your Terms.
+                </h2>
+                <p class="text-deepTeal/60 max-w-2xl mx-auto">
+                    Choose the path that fits your comfort level. Same clinical
+                    excellence, different privacy protocols.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                <!-- Verified Path -->
+                <div
+                    class="bg-white p-8 rounded-3xl border border-deepTeal/10 shadow-sm hover:shadow-md transition-all group">
+                    <div
+                        class="w-14 h-14 bg-deepTeal/5 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-deepTeal/10 transition-colors">
+                        <span class="iconify text-deepTeal" data-icon="lucide:folder-check" data-width="28"
+                            data-height="28" style="stroke-width: 1.5;"></span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-deepTeal mb-2">
+                        Verified Patient
+                    </h3>
+                    <p class="text-deepTeal/60 mb-6 text-sm">
+                        Best for comprehensive, long-term care plans.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-deepTeal">
+                            <span class="iconify text-green-500" data-icon="lucide:check" data-width="16"
+                                data-height="16"></span>
+                            Full medical history tracking
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-deepTeal">
+                            <span class="iconify text-green-500" data-icon="lucide:check" data-width="16"
+                                data-height="16"></span>
+                            Insurance receipts provided
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-deepTeal">
+                            <span class="iconify text-green-500" data-icon="lucide:check" data-width="16"
+                                data-height="16"></span>
+                            e-Prescriptions available
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Ghost Mode Path -->
+                <div
+                    class="bg-offWhite p-8 rounded-3xl border border-softPurple/20 shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
+                    <div
+                        class="absolute top-0 right-0 w-32 h-32 bg-softPurple/5 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110">
+                    </div>
+
+                    <div
+                        class="w-14 h-14 bg-softPurple/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-softPurple/20 transition-colors relative z-10">
+                        <span class="iconify text-softPurple" data-icon="lucide:ghost" data-width="28" data-height="28"
+                            style="stroke-width: 1.5;"></span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-deepTeal mb-2 relative z-10">
+                        Ghost Mode
+                    </h3>
+                    <p class="text-deepTeal/60 mb-6 text-sm relative z-10">
+                        Total anonymity for sensitive consultations.
+                    </p>
+                    <ul class="space-y-3 relative z-10">
+                        <li class="flex items-center gap-3 text-sm text-deepTeal">
+                            <span class="iconify text-softPurple" data-icon="lucide:shield" data-width="16"
+                                data-height="16"></span>
+                            No phone number or ID required
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-deepTeal">
+                            <span class="iconify text-softPurple" data-icon="lucide:link" data-width="16"
+                                data-height="16"></span>
+                            One-time encrypted access links
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-deepTeal">
+                            <span class="iconify text-softPurple" data-icon="lucide:bitcoin" data-width="16"
+                                data-height="16"></span>
+                            Crypto &amp; Micro-payments accepted
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-20 bg-white relative overflow-hidden border-b border-deepTeal/5">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="font-serif text-3xl md:text-4xl font-semibold text-deepTeal tracking-tight mb-4">
+                    The Science of Safety
+                </h2>
+                <p class="text-deepTeal/60">
+                    Bridging the gap between critical care protocols and digital
+                    privacy.
+                </p>
+            </div>
+            <div
+                class="grid grid-cols-1 lg:grid-cols-2 gap-0 border border-deepTeal/10 rounded-3xl overflow-hidden shadow-lg">
+                <div
+                    class="bg-deepTeal/5 p-10 md:p-12 flex flex-col items-start border-b lg:border-b-0 lg:border-r border-deepTeal/10">
+                    <div class="bg-white p-3 rounded-xl shadow-sm mb-6 text-deepTeal">
+                        <span class="iconify" data-icon="lucide:stethoscope" data-width="32"></span>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-deepTeal mb-4">
+                        Physical Safety
+                    </h3>
+                    <p class="text-deepTeal/70 mb-6">
+                        Certified in
+                        <strong>ACLS (Advanced Cardiac Life Support)</strong>
+                        . We know how to distinguish between a panic attack and a heart
+                        problem.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-deepTeal font-medium">
+                            <span class="iconify text-mutedCoral" data-icon="lucide:activity" data-width="18"></span>
+                            Vitals Monitoring Protocol
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-deepTeal font-medium">
+                            <span class="iconify text-mutedCoral" data-icon="lucide:heart-pulse" data-width="18"></span>
+                            Hemodynamic Awareness
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-offWhite p-10 md:p-12 flex flex-col items-start">
+                    <div class="bg-white p-3 rounded-xl shadow-sm mb-6 text-softPurple">
+                        <span class="iconify" data-icon="lucide:lock" data-width="32"></span>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-deepTeal mb-4">
+                        Digital Safety
+                    </h3>
+                    <p class="text-deepTeal/70 mb-6">
+                        Built on a HIPAA &amp; GDPR compliant stack. No PII is stored when
+                        using Ghost Mode protocols.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-deepTeal font-medium">
+                            <span class="iconify text-softPurple" data-icon="lucide:shield-check"
+                                data-width="18"></span>
+                            End-to-End Encrypted Video
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-deepTeal font-medium">
+                            <span class="iconify text-softPurple" data-icon="lucide:ghost" data-width="18"></span>
+                            Zero-Knowledge Architecture
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-20 bg-deepTeal text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10"
+            style="background-image: radial-gradient(#94D2BD 1px, transparent 1px); background-size: 32px 32px;"></div>
+        <div class="max-w-5xl mx-auto px-6 relative z-10 grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-12 items-center">
+            <div class="relative">
+                <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-white/20 shadow-2xl relative">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&amp;fit=crop&amp;q=80&amp;w=800"
+                        alt="Dr. Shivam Sehgal" class="object-cover w-full h-full mix-blend-overlay opacity-80" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-deepTeal to-transparent opacity-80"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <p class="font-serif font-bold text-xl">Dr. Shivam Sehgal</p>
+                        <p class="text-softSage text-sm">MBBS, Neuropsychiatry</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <span
+                    class="inline-block px-3 py-1 rounded-full bg-softSage/20 text-softSage text-xs font-bold uppercase tracking-wider mb-6">
+                    From the Doctor's Desk
+                </span>
+                <h2 class="font-serif text-3xl md:text-4xl font-semibold mb-8 leading-tight">
+                    "Why I Left the ICU to Heal the Mind."
+                </h2>
+                <blockquote
+                    class="text-lg md:text-xl text-white/90 leading-relaxed font-light mb-8 border-l-2 border-mutedCoral pl-6">
+                    "In the Cardiac ICU at Safdarjung Hospital, I saw patients whose
+                    hearts were fine, but their minds were in chaos. I realized that
+                    treating the body without treating the consciousness is incomplete.
+                    That’s why I founded Neurotonin—to bring critical-care precision to
+                    mental health."
+                </blockquote>
+                <div class="flex items-center gap-4">
+                    <div class="h-px bg-white/20 w-16"></div>
+                    <p class="text-white/60 text-sm italic">
+                        USMLE Qualified • Published in NeuroQuantology
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-20 bg-grayLight border-b border-deepTeal/5">
+        <div class="max-w-3xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="font-serif text-3xl font-semibold text-deepTeal mb-4">
+                    Your Questions, Answered
+                </h2>
+                <p class="text-deepTeal/60">
+                    Common queries about anonymity and clinical protocols.
+                </p>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-deepTeal/5">
+                    <h3 class="font-serif text-lg font-semibold text-deepTeal mb-2">
+                        If I don't give my name, how will you treat me?
+                    </h3>
+                    <p class="text-deepTeal/70 text-sm leading-relaxed">
+                        We treat
+                        <strong>symptoms</strong>
+                        , not names. Your biological history, vitals, and reported
+                        experiences matter more than your ID card for effective
+                        psychiatric care.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-deepTeal/5">
+                    <h3 class="font-serif text-lg font-semibold text-deepTeal mb-2">
+                        Can I get a prescription in Ghost Mode?
+                    </h3>
+                    <p class="text-deepTeal/70 text-sm leading-relaxed">
+                        For standard medications, yes—the prescription is linked to your
+                        unique Access ID. For controlled substances, we may require
+                        partial verification as per strict Indian Law compliance.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-deepTeal/5">
+                    <h3 class="font-serif text-lg font-semibold text-deepTeal mb-2">
+                        What if I lose my link?
+                    </h3>
+                    <p class="text-deepTeal/70 text-sm leading-relaxed">
+                        In Ghost Mode, the link is your key. If lost, the session data is
+                        inaccessible even to us. This is the price of total privacy.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- E. Footer (Compliance) -->
+    <footer class="bg-deepTeal text-white py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+            <div class="flex flex-col gap-4">
+                <div>
+                    <span class="font-serif font-bold text-xl tracking-tight">
+                        Neurotonin
+                    </span>
+                    <span class="text-softSage text-xs align-top">© 2025</span>
+                </div>
+                <div class="text-sm text-white/80 font-light">
+                    <p>Dr. Shivam Sehgal, MBBS.</p>
+                    <p class="text-white/60 text-xs mt-1 max-w-sm leading-relaxed">
+                        Disclaimer: This platform provides psychiatric consultation and is
+                        not a substitute for emergency services. We do not provide suicide
+                        prevention services.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-white/60 hover:text-softSage transition-colors">
+                    <span class="iconify" data-icon="lucide:shield-check" data-width="20" data-height="20"
+                        style="stroke-width: 1.5;"></span>
+                </a>
+                <a href="#" class="text-white/60 hover:text-softSage transition-colors">
+                    <span class="iconify" data-icon="lucide:file-text" data-width="20" data-height="20"
+                        style="stroke-width: 1.5;"></span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Sticky CTA (Hidden initially, shown via JS logic on small screens) -->
+    <div id="sticky-mobile-cta"
+        class="fixed bottom-6 right-6 z-50 transform translate-y-[200%] transition-transform duration-500">
+        <div
+            class="bg-white border border-deepTeal/10 shadow-2xl rounded-2xl p-4 max-w-xs flex flex-col items-start gap-3">
+            <div class="flex items-start gap-3">
+                <div class="relative pt-1">
+                    <span class="relative flex h-3 w-3">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-mutedCoral opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-mutedCoral"></span>
+                    </span>
+                </div>
+                <div>
+                    <p class="font-serif font-semibold text-deepTeal text-sm">
+                        Unsure about therapy?
+                    </p>
+                    <p class="text-xs text-deepTeal/60 mt-0.5">
+                        Take the anonymous triage quiz.
+                    </p>
+                </div>
+            </div>
+            <button
+                class="w-full bg-deepTeal hover:bg-deepTeal/90 text-white text-xs font-bold uppercase tracking-wider py-2.5 rounded-lg transition-colors">
+                Take the Quiz
+            </button>
+        </div>
+    </div>
+
+    <!-- Script to handle Sticky Mobile CTA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const heroCTA = document.getElementById('hero-cta-container');
+            const stickyWidget = document.getElementById('sticky-mobile-cta');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    // If Hero CTA is NOT intersecting (scrolled past), show widget
+                    if (!entry.isIntersecting) {
+                        stickyWidget.classList.remove('translate-y-[200%]');
+                    } else {
+                        stickyWidget.classList.add('translate-y-[200%]');
+                    }
+                });
+            }, {
+                threshold: 0,
+                rootMargin: "-20px 0px 0px 0px"
+            });
+
+            if (heroCTA) {
+                observer.observe(heroCTA);
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('bpm-input'), c = document.getElementById('check-bpm-btn'), r = document.getElementById('bpm-result'); if (c && b && r) { c.addEventListener('click', () => { const v = parseInt(b.value); r.classList.remove('hidden'); if (!v || v <= 0) { r.className = 'mt-4 text-left p-4 rounded-xl text-sm leading-relaxed border bg-red-50 text-red-800 border-red-100 animate-pulse'; r.innerHTML = '<span class="font-bold block mb-1">Error</span>Please enter a valid heart rate.'; return } if (v > 100) { r.className = 'mt-4 text-left p-4 rounded-xl text-sm leading-relaxed border bg-red-50 text-red-800 border-red-100 animate-fade-in-up'; r.innerHTML = '<div class="flex gap-3"><span class="iconify text-red-600 mt-0.5 shrink-0" data-icon="lucide:activity"></span><div><span class="font-bold block mb-1">Elevated Heart Rate</span>Your heart rate is elevated. This could be physiological anxiety. Dr. Sehgal can help regulate this.</div></div>' } else { r.className = 'mt-4 text-left p-4 rounded-xl text-sm leading-relaxed border bg-green-50 text-green-800 border-green-100 animate-fade-in-up'; r.innerHTML = '<div class="flex gap-3"><span class="iconify text-green-600 mt-0.5 shrink-0" data-icon="lucide:check-circle"></span><div><span class="font-bold block mb-1">Vitals Stable</span>Your vitals are stable, but your mind is racing. Let\'s focus on the neuroscience.</div></div>' } }) } });
+    </script>
+</body>
+
+</html>
